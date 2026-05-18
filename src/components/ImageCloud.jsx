@@ -25,7 +25,7 @@ export default function ImageCloud() {
   // Default geometry is 1x1, scale is handled individually per ImagePlane based on aspect ratio
   const sharedGeometry = useMemo(() => new THREE.PlaneGeometry(1, 1), []);
 
-  // Pre-calculate positions, rotations and texture paths for all image planes
+  // Pre-calculate positions and texture paths for all image planes
   const items = useMemo(() => {
     const data = [];
     
@@ -41,19 +41,13 @@ export default function ImageCloud() {
       const y = CLOUD_BOUNDS.y * r * Math.sin(phi) * Math.sin(theta);
       const z = CLOUD_BOUNDS.z * r * Math.cos(phi);
 
-      // 2. Random slight rotation on all three axes (approx. ±12 degrees)
-      const rx = (Math.random() - 0.5) * 0.4;
-      const ry = (Math.random() - 0.5) * 0.4;
-      const rz = (Math.random() - 0.5) * 0.2;
-
-      // 3. Select image by cycling through available list
+      // 2. Select image by cycling through available list
       const url = IMAGE_URLS[i % IMAGE_URLS.length];
 
       data.push({
         id: i,
         url,
-        position: [x, y, z],
-        rotation: [rx, ry, rz]
+        position: [x, y, z]
       });
     }
     
@@ -67,7 +61,6 @@ export default function ImageCloud() {
           key={item.id}
           url={item.url}
           position={item.position}
-          rotation={item.rotation}
           geometry={sharedGeometry}
         />
       ))}

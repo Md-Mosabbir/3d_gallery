@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import { useTexture } from '@react-three/drei';
 import * as THREE from 'three';
 
-export default function ImagePlane({ url, position, rotation, geometry }) {
+export default function ImagePlane({ url, position, geometry }) {
   const meshRef = useRef();
   const [hovered, setHovered] = useState(false);
 
@@ -43,7 +43,10 @@ export default function ImagePlane({ url, position, rotation, geometry }) {
   useFrame((state) => {
     if (!meshRef.current) return;
 
-    // Hover scale effect: 1.0 normal, 1.18 when hovered
+    // 1. Billboarding: Force the plane to always face the camera perfectly with NO tilting/roll
+    meshRef.current.quaternion.copy(state.camera.quaternion);
+
+    // 2. Hover scale effect: 1.0 normal, 1.18 when hovered
     const targetScale = hovered ? 1.18 : 1.0;
     
     // Smooth lerp scale
@@ -51,23 +54,18 @@ export default function ImagePlane({ url, position, rotation, geometry }) {
     meshRef.current.scale.y = THREE.MathUtils.lerp(meshRef.current.scale.y, targetScale * baseScale[1], 0.1);
     meshRef.current.scale.z = THREE.MathUtils.lerp(meshRef.current.scale.z, targetScale, 0.1);
 
-    // Dynamic micro-animation: gentle organic floating/swaying effect
+    // 3. Dynamic micro-animation: gentle organic floating/swaying effect (position only, no rotation to avoid tilt)
     const time = state.clock.getElapsedTime();
     const floatOffset = Math.sin(time * 0.5 + position[0] * 0.1 + position[2] * 0.1) * 0.15;
-    const rotateOffset = Math.cos(time * 0.3 + position[1] * 0.1) * 0.02;
 
     // Apply floating to Y position
     meshRef.current.position.y = THREE.MathUtils.lerp(meshRef.current.position.y, position[1] + floatOffset, 0.05);
-    
-    // Apply extremely subtle swaying to rotation
-    meshRef.current.rotation.y = THREE.MathUtils.lerp(meshRef.current.rotation.y, rotation[1] + rotateOffset, 0.05);
   });
 
   return (
     <mesh
       ref={meshRef}
       position={[position[0], position[1], position[2]]}
-      rotation={[rotation[0], rotation[1], rotation[2]]}
       geometry={geometry}
       onPointerOver={(e) => {
         e.stopPropagation();
